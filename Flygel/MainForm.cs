@@ -79,7 +79,7 @@ public sealed class MainForm : Form
 
         toolTip.SetToolTip(touchCombo, "How hard you need to play. Light suits keyboards that feel quiet, Heavy suits keyboards that feel too loud.");
         toolTip.SetToolTip(latencyCombo, "Lower means less delay between key and sound. Pick Safe if you hear clicks.");
-        toolTip.SetToolTip(notesLabel, "Click to switch between ♯ and ♭ names.");
+        toolTip.SetToolTip(notesLabel, "Held notes and the velocity of the last key (1–127). Click to switch between ♯ and ♭ names.");
         toolTip.SetToolTip(reverbBar, "Reverb amount");
 
         midiCombo.SelectedIndexChanged += (_, _) => { if (!loading) OpenMidi(); };
@@ -476,6 +476,7 @@ public sealed class MainForm : Form
         for (int k = 0; k < 128; k++)
             if (engine.Held[k] > 0) parts.Add(names[k % 12] + (k / 12 - 1));
         string text = string.Join("  ", parts);
+        if (parts.Count > 0) text += $"      velocity {engine.LastVelocity}";
         if (text != lastNotes)
         {
             lastNotes = text;

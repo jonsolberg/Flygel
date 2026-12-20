@@ -36,6 +36,9 @@ public sealed class PianoEngine
     public readonly int[] Held = new int[128];
     public volatile bool SustainDown;
 
+    /// <summary>Velocity of the last note-on as sent by the keyboard (before the touch curve).</summary>
+    public volatile int LastVelocity;
+
     public SoundFont? SoundFont => soundFont;
 
     public PianoEngine()
@@ -166,6 +169,7 @@ public sealed class PianoEngine
                 if (soundingKey[d1] >= 0) NoteOff(s, d1);
                 soundingKey[d1] = key;
                 Held[key]++;
+                LastVelocity = d2;
                 s?.NoteOn(0, key, ApplyCurve(d2));
                 break;
             }

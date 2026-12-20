@@ -50,7 +50,7 @@ public sealed class KeyboardView : Control
         using var whiteBrush = new SolidBrush(Color.White);
         using var blackBrush = new SolidBrush(Color.FromArgb(30, 30, 30));
         using var accentBrush = new SolidBrush(Accent);
-        using var darkAccent = new SolidBrush(ControlPaint.Dark(Accent, 0.1f));
+        using var darkAccent = new SolidBrush(Color.FromArgb(Accent.R * 4 / 5, Accent.G * 4 / 5, Accent.B * 4 / 5));
         using var border = new Pen(Color.FromArgb(120, 120, 120));
 
         int i = 0;
