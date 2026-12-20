@@ -1,0 +1,54 @@
+# Run once by hand (Actions > SoundFonts > Run workflow).
+# Fetches the free piano SoundFonts from FreePats and puts them, zipped with
+# their licence files, on a release called "soundfonts" that the app downloads from.
+name: SoundFonts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  soundfonts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download and repack
+        run: |
+          set -euo pipefail
+          mkdir -p work out
+          cd work
+
+          curl -fL --retry 3 -o salamander.tar.xz \
+            "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz"
+          mkdir salamander && tar -xJf salamander.tar.xz -C salamander
+
+          curl -fL --retry 3 -o ydp.tar.bz2 \
+            "https://freepats.zenvoid.org/Piano/YDP-GrandPiano/YDP-GrandPiano-SF2-20160804.tar.bz2"
+          mkdir ydp && tar -xjf ydp.tar.bz2 -C ydp
+
+          find . -type f | sed 's/^/  /'
+
+          pack() {
+            src="$1"; name="$2"
+            test -n "$(find "$src" -iname '*.sf2')" || { echo "No .sf2 in $src"; exit 1; }
+            # SoundFont plus any readme/licence text, flattened into one folder
+            mkdir "pack-$name"
+            find "$src" -type f \( -iname '*.sf2' -o -iname '*.txt' -o -iname 'readme*' -o -iname 'licen*' -o -iname 'copying*' \) \
+              -exec cp {} "pack-$name/" \;
+            (cd "pack-$name" && zip -r -9 "../../out/$name.zip" .)
+          }
+          pack salamander SalamanderGrandPiano
+          pack ydp YDPGrandPiano
+          ls -la ../out
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view soundfonts > /dev/null 2>&1 || \
+            gh release create soundfonts --title "Piano SoundFonts" --latest=false \
+              --notes "Free piano SoundFonts downloaded by Flygel. Salamander Grand Piano by Alexander Holm, YDP Grand Piano from FreePats (both CC BY 3.0, see the licence files in each zip). Source: https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html"
+          gh release upload soundfonts out/*.zip --clobber
