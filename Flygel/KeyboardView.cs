@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Drawing.Drawing2D;
 
 namespace Flygel;
@@ -9,6 +10,7 @@ public sealed class KeyboardView : Control
     private readonly bool[] shown = new bool[128];
     private bool sustainShown;
 
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color Accent { get; set; } = Color.FromArgb(0, 120, 215);
 
     public KeyboardView()
