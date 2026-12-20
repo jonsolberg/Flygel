@@ -19,6 +19,7 @@ On first start, pick a free piano to download (Salamander Grand or YDP Grand) or
 ## Credits
 
 - [MeltySynth](https://github.com/sinshu/meltysynth) by Nobuaki Tanaka (MIT)
+- [SharpCompress](https://github.com/adamhathcock/sharpcompress) by Adam Hathcock (MIT)
 - [Salamander Grand Piano](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) by Alexander Holm (CC BY 3.0)
 - [YDP Grand Piano](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) from FreePats (CC BY 3.0)
 

@@ -92,7 +92,15 @@ public sealed class PianoEngine
         var s = synth;
         if (s == null)
         {
-            while (midiQueue.TryDequeue(out _)) { }
+            // No sound loaded yet: still track the keys so the keyboard view shows them.
+            if (panicRequested)
+            {
+                panicRequested = false;
+                Array.Fill(soundingKey, -1);
+                Array.Clear(Held);
+                SustainDown = false;
+            }
+            while (midiQueue.TryDequeue(out int m)) Handle(null, m);
             Array.Clear(left, 0, frames);
             Array.Clear(right, 0, frames);
             return;
@@ -139,7 +147,7 @@ public sealed class PianoEngine
         s.Render(left.AsSpan(0, frames), right.AsSpan(0, frames));
     }
 
-    private void Handle(Synthesizer s, int msg)
+    private void Handle(Synthesizer? s, int msg)
     {
         int status = msg & 0xFF;
         if (status < 0x80 || status >= 0xF0) return; // ignore system messages (clock, active sensing...)
@@ -158,7 +166,7 @@ public sealed class PianoEngine
                 if (soundingKey[d1] >= 0) NoteOff(s, d1);
                 soundingKey[d1] = key;
                 Held[key]++;
-                s.NoteOn(0, key, ApplyCurve(d2));
+                s?.NoteOn(0, key, ApplyCurve(d2));
                 break;
             }
             case 0x80:
@@ -173,22 +181,22 @@ public sealed class PianoEngine
                     Array.Fill(soundingKey, -1);
                     Array.Clear(Held);
                 }
-                s.ProcessMidiMessage(0, 0xB0, d1, d2);
+                s?.ProcessMidiMessage(0, 0xB0, d1, d2);
                 break;
             case 0xE0:
-                s.ProcessMidiMessage(0, 0xE0, d1, d2);
+                s?.ProcessMidiMessage(0, 0xE0, d1, d2);
                 break;
             // Program change and aftertouch are ignored: the sound is chosen in the app.
         }
     }
 
-    private void NoteOff(Synthesizer s, int incomingKey)
+    private void NoteOff(Synthesizer? s, int incomingKey)
     {
         int key = soundingKey[incomingKey];
         if (key < 0) return;
         soundingKey[incomingKey] = -1;
         if (Held[key] > 0) Held[key]--;
-        s.NoteOff(0, key);
+        s?.NoteOff(0, key);
     }
 
     private int ApplyCurve(int velocity)

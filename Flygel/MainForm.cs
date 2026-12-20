@@ -498,7 +498,7 @@ public sealed class MainForm : Form
             Heading = $"Flygel {version?.ToString(3)}",
             Text = "A small piano for your MIDI keyboard.\n\n" +
                    "By Jon Solberg. Licensed under GPL v3.\n" +
-                   "Synthesizer: MeltySynth by Nobuaki Tanaka (MIT).\n" +
+                   "Synthesizer: MeltySynth by Nobuaki Tanaka (MIT). Unpacking: SharpCompress (MIT).\n" +
                    "Pianos: Salamander Grand Piano by Alexander Holm, YDP Grand Piano by FreePats (CC BY 3.0).",
             Footnote = new TaskDialogFootnote("<a href=\"gh\">github.com/jonsolberg/Flygel</a>   ·   <a href=\"kofi\">Support me</a>"),
             EnableLinks = true,
