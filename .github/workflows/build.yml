@@ -36,12 +36,20 @@ jobs:
           path: publish/Flygel.exe
 
       - name: Create release
-        if: startsWith(github.ref, 'refs/tags/v')
+        # A tag push, or a push to main whose csproj version has no release yet
+        if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && github.event_name != 'pull_request')
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         shell: pwsh
         run: |
-          gh release view $env:TAG *> $null
-          if ($LASTEXITCODE -ne 0) { gh release create $env:TAG --title "Flygel $env:TAG" --generate-notes --latest }
-          gh release upload $env:TAG publish/Flygel.exe --clobber
+          $v = ([xml](Get-Content Flygel/Flygel.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $tag = "v$v"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --target ${{ github.sha }} --title "Flygel $tag" --generate-notes --latest
+            gh release upload $tag publish/Flygel.exe --clobber
+          } elseif ("${{ github.ref }}" -eq "refs/tags/$tag") {
+            gh release upload $tag publish/Flygel.exe --clobber
+          } else {
+            Write-Host "Release $tag already exists – bump <Version> in Flygel.csproj to make a new one."
+          }
