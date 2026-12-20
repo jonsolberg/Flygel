@@ -2,6 +2,10 @@
 
 A small piano for your MIDI keyboard. Plug in, start Flygel and play a grand piano with a little reverb, without opening your DAW. Handy for checking chord voicings along with [Stämma](https://github.com/jonsolberg/stamma).
 
+<p align="center">
+  <img src="docs/screenshot.png" width="500" alt="Flygel">
+</p>
+
 ## Download
 
 **[Download Flygel.exe](https://github.com/jonsolberg/Flygel/releases/latest/download/Flygel.exe)** — Windows 10/11, nothing to install. Just run it.
